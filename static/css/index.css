@@ -1352,9 +1352,21 @@ video[controls] { object-fit: contain; background: #000; }
 
 .flow.snap *, .flow.snap *::after { transition-delay: 0s !important; }
 
-@media (max-width: 1100px) {
-  .flow { --g: 34px; --vh: 170px; }
+/* the page container narrows to 960px below 1216px: tighten the cards so no label is cut off */
+@media (max-width: 1215px) {
+  .flow { --g: 34px; --vh: 172px; }
   .flow__band { padding: 14px 14px 16px; }
+  .flow__steps { gap: 5px; padding: 6px; }
+  .flow__steps li { gap: 6px; padding: 5px 7px; font-size: 0.75rem; }
+  .flow__steps em { padding: 1px 5px; font-size: 0.625rem; }
+  .flow__typed { font-size: 0.9375rem; }
+  .flow__h h3 { font-size: 0.875rem; }
+  .flow__v--store { gap: 5px; padding: 5px; }
+  .flow__entry { padding: 4px 7px; }
+  .flow__entry img { height: 40px; }
+  .flow__entry q { font-size: 0.6875rem; }
+  .flow__pill { padding: 2px 7px; font-size: 0.625rem; }
+  .flow__instr { font-size: 0.6875rem; }
 }
 /* stacked: one column, arrows point down, the whole story is lit */
 @media (max-width: 900px) {
