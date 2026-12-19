@@ -31,7 +31,7 @@ local previews.
 | Hero | Title, authors, affiliations with logos, link buttons |
 | Top | TL;DR in large type, four headline numbers from the paper, then the full supplementary video (with narration) |
 | Abstract | Verbatim from the paper |
-| Overview | Fig. 1 |
+| Overview | Animated pipeline figure (two scenes), with the paper's Fig. 1 behind a toggle |
 | Key findings | Three takeaways |
 | Capture | Four looping first-person clips from the smart-glasses recordings, one per object pair |
 | System | Fig. 2, the three stages, a Personal Context Store example, the verification states |
@@ -56,6 +56,7 @@ static/images/store-mug.webp            crop of Fig. 1A (context store entry)
 static/images/logos/*.svg               affiliation logos from Wikimedia Commons
 static/images/og-card.png               1200x630 social preview card
 static/images/posters/*.webp            first frame of each video
+static/images/flow/*.webp               crops of Fig. 1 and the store strips used by the animated figure
 static/videos/robomemo-supplementary.mp4    the full supplementary video (see below)
 static/videos/capture/{mug,notebook,sunglasses,pouch}.mp4   smart-glasses clips for the Capture section
 static/videos/demos/exp{1,2,3}-*-{robomemo,nocontext}.mp4
@@ -110,6 +111,18 @@ ffmpeg -ss START -to END -i session_N.mp4 -vf "crop=960:540:0:150,scale=640:360:
 | pouch | 4 | 99.5 – 107.5 |
 
 Posters are the first frame of each clip.
+
+### The animated overview figure
+
+The figure in the Overview section is plain HTML and CSS (the "Flow figure" block at the end of
+`static/css/index.css`) driven by `static/js/flow.js`. The script holds the story as a list of
+beats: each beat turns some parts on, spotlights one card and shows one sentence. To change the
+wording or timing, edit `BEATS` and `SUMMARY` at the top of that file. Scene 1 is the sunglasses
+request (object present), scene 2 the mug request (object absent).
+
+Without JavaScript, with reduced motion, or on screens narrower than 900 px, the figure shows every
+part at once and only the scene tabs are active. The robot clip in card 6 plays at 3x and loops
+before the caption burned into its last seconds.
 
 ### Demo playback
 

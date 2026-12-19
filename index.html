@@ -199,18 +199,155 @@
         “Put my sunglasses into the tray” means one particular pair. When several similar pairs are on the table,
         looks alone can't tell the robot which one is yours. What you have done with them before can.
       </p>
-      <figure class="figure figure--card">
-        <img src="static/images/fig1-overview.webp" alt="RoboMemo overview: smart-glasses recordings are distilled into a Personal Context Store, which lets the robot pick the user's red heart sunglasses among look-alikes and abstain when the user's mug is absent." data-placeholder data-aspect="2182 / 932" width="2182" height="932">
+      <figure class="flowfig">
+        <!-- Animated overview. Without JS, or with reduced motion, every part is shown at once.
+             Behavior lives in static/js/flow.js; styles are the "Flow figure" block in index.css. -->
+        <div class="flow" id="flow" data-scene="0">
+          <div class="flow__bar">
+            <div class="flow__tabs" role="group" aria-label="Choose a scene">
+              <button type="button" class="flow__tab" data-scene-btn="0" aria-pressed="true"><b>Scene 1</b><span>“Put my sunglasses into the tray”</span></button>
+              <button type="button" class="flow__tab" data-scene-btn="1" aria-pressed="false"><b>Scene 2</b><span>“Put my mug into the tray”</span></button>
+            </div>
+            <div class="flow__ctl">
+              <button type="button" class="flow__btn" data-act="play" aria-pressed="false"><i class="fa-solid fa-pause" aria-hidden="true"></i><span>Pause</span></button>
+              <button type="button" class="flow__btn" data-act="all"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Show all</span></button>
+              <button type="button" class="flow__btn" data-act="replay"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Replay</span></button>
+            </div>
+          </div>
+
+
+          <p class="flow__now"><span class="flow__nowk">How it works</span><span class="flow__nowt">Recordings become a memory of your things. On the robot, System 2 checks that memory against the live view before System 1 moves.</span></p>
+
+          <div class="flow__band">
+            <p class="flow__lane flow__lane--a"><b>Offline</b> once, from recordings you already make</p>
+
+            <section class="flow__card flow__r1 flow__c1" data-k="rec">
+              <div class="flow__v flow__v--media">
+                <video data-sc="0" data-fsrc="static/videos/capture/sunglasses.mp4" poster="static/images/posters/capture-sunglasses.webp" muted loop playsinline preload="none" aria-label="First-person clip: the wearer picks up their red heart sunglasses"></video>
+                <video data-sc="1" data-fsrc="static/videos/capture/mug.mp4" poster="static/images/posters/capture-mug.webp" muted loop playsinline preload="none" aria-label="First-person clip: the wearer carries their yellow mug"></video>
+                <span class="flow__chip"><i class="flow__rec" aria-hidden="true"></i>Smart glasses</span>
+              </div>
+              <header class="flow__h"><span class="flow__n">1</span><h3>Everyday recordings</h3></header>
+              <p class="flow__s">12 hours over several days, no setup</p>
+            </section>
+
+            <span class="flow__ar flow__r1 flow__g1" data-k="a1" aria-hidden="true"><i class="ln"></i><i class="hd"></i></span>
+
+            <section class="flow__card flow__r1 flow__c2" data-k="dis">
+              <div class="flow__v flow__v--steps">
+                <ol class="flow__steps">
+                  <li><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Blur faces and plates</span><b aria-hidden="true"></b></li>
+                  <li><i class="fa-solid fa-hand" aria-hidden="true"></i><span>Spot interactions</span><em>Qwen3-VL</em><b aria-hidden="true"></b></li>
+                  <li><i class="fa-solid fa-crop-simple" aria-hidden="true"></i><span>Outline the object</span><em>SAM 3</em><b aria-hidden="true"></b></li>
+                  <li><i class="fa-solid fa-images" aria-hidden="true"></i><span>Keep the best views</span><b aria-hidden="true"></b></li>
+                </ol>
+              </div>
+              <header class="flow__h"><span class="flow__n">2</span><h3>Offline distillation</h3></header>
+              <p class="flow__s">Finds your objects and cuts them out</p>
+            </section>
+
+            <span class="flow__ar flow__r1 flow__g2" data-k="a2" aria-hidden="true"><i class="ln"></i><i class="hd"></i></span>
+
+            <section class="flow__card flow__r1 flow__c3" data-k="store">
+              <div class="flow__v flow__v--store">
+                <div class="flow__entry" data-entry="0">
+                  <img src="static/images/store-sunglasses.webp" alt="Two reference crops of red heart-shaped sunglasses" width="366" height="79">
+                  <q>Red heart sunglasses</q>
+                </div>
+                <div class="flow__entry" data-entry="1">
+                  <img src="static/images/store-mug.webp" alt="Five reference crops of a yellow mug with a printed cartoon" width="584" height="123">
+                  <q>Yellow mug with a colorful Gemini cartoon</q>
+                </div>
+              </div>
+              <header class="flow__h"><span class="flow__n">3</span><h3>Personal Context Store</h3></header>
+              <p class="flow__s">A description and photos per object</p>
+            </section>
+
+            <p class="flow__lane flow__lane--b"><b>On the robot</b> for every request</p>
+            <span class="flow__elbow" data-k="elbow" aria-hidden="true">
+              <i class="e1"></i><i class="e2"></i><i class="e3"></i><i class="hd"></i>
+              <em>retrieve</em>
+            </span>
+
+            <section class="flow__card flow__r2 flow__c1" data-k="req">
+              <div class="flow__v flow__v--req">
+                <div class="flow__bubble">
+                  <i class="fa-solid fa-user" aria-hidden="true"></i>
+                  <p class="flow__typed"><span data-sc="0">“Put my sunglasses into the tray”</span><span data-sc="1">“Put my mug into the tray”</span></p>
+                </div>
+                <p class="flow__table" data-sc="0"><i class="fa-solid fa-eye" aria-hidden="true"></i>On the table: three pairs of sunglasses</p>
+                <p class="flow__table" data-sc="1"><i class="fa-solid fa-eye" aria-hidden="true"></i>On the table: one yellow mug, a look-alike</p>
+              </div>
+              <header class="flow__h"><span class="flow__n">4</span><h3>Your request</h3></header>
+              <p class="flow__s">“My” means one specific object</p>
+            </section>
+
+            <span class="flow__ar flow__r2 flow__g1" data-k="a3" aria-hidden="true"><i class="ln"></i><i class="hd"></i></span>
+
+            <section class="flow__card flow__r2 flow__c2" data-k="s2">
+              <div class="flow__v flow__v--s2">
+                <div class="flow__cmp">
+                  <figure class="flow__mem">
+                    <figcaption>From memory</figcaption>
+                    <img data-sc="0" src="static/images/flow/mem-sunglasses.webp" alt="Reference crop of the red heart sunglasses" width="169" height="75">
+                    <img data-sc="1" src="static/images/flow/mem-mug.webp" alt="Reference crop of the yellow mug with the Gemini cartoon" width="114" height="111">
+                    <q data-sc="0">Red heart sunglasses</q>
+                    <q data-sc="1">Yellow mug, Gemini cartoon</q>
+                  </figure>
+                  <figure class="flow__live">
+                    <figcaption>Live camera</figcaption>
+                    <div class="flow__frame">
+                      <img data-sc="0" src="static/images/flow/scene-sunglasses.webp" alt="Robot workspace with a tray and three pairs of sunglasses, one of them red and heart-shaped" width="589" height="298">
+                      <img data-sc="1" src="static/images/flow/scene-mug.webp" alt="Robot workspace with a tray and a single yellow mug" width="589" height="330">
+                      <span class="flow__scan" aria-hidden="true"></span>
+                      <span class="flow__ring" data-sc="0" data-k="verdict" aria-hidden="true"></span>
+                    </div>
+                  </figure>
+                </div>
+                <div class="flow__verdict" data-k="verdict">
+                  <p data-sc="0"><span class="flow__pill flow__pill--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>CONFIRMED</span><span class="flow__instr">sends “put the red sunglasses into the tray”</span></p>
+                  <p data-sc="1"><span class="flow__pill flow__pill--absent"><i class="fa-solid fa-ban" aria-hidden="true"></i>ABSENT</span><span class="flow__instr">sends no instruction</span></p>
+                </div>
+              </div>
+              <header class="flow__h"><span class="flow__n">5</span><h3>System 2: reason and verify</h3></header>
+              <p class="flow__s">Gemini Robotics-ER 2</p>
+            </section>
+
+            <span class="flow__ar flow__ar--gate flow__r2 flow__g2" data-k="a4" aria-hidden="true"><i class="ln"></i><i class="hd"></i><i class="stop"></i></span>
+
+            <section class="flow__card flow__r2 flow__c3" data-k="s1">
+              <div class="flow__v flow__v--media flow__v--s1">
+                <video data-sc="0" data-role="act" data-fsrc="static/videos/demos/exp1-sunglasses-robomemo.mp4" poster="static/images/posters/exp1-sunglasses-robomemo.webp" muted playsinline preload="none" aria-label="The robot picks up the red heart sunglasses and puts them into the tray"></video>
+                <img data-sc="1" src="static/images/flow/scene-mug.webp" alt="The robot arms stay at rest and the look-alike mug is untouched" width="589" height="330">
+                <span class="flow__out flow__out--ok" data-sc="0"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Picks your pair</span>
+                <span class="flow__out flow__out--hold" data-sc="1"><i class="fa-solid fa-hand" aria-hidden="true"></i>Refuses before moving</span>
+                <figure class="flow__inset" data-sc="0">
+                  <img src="static/images/flow/c0-sunglasses.webp" alt="Without the memory, the robot reaches for a different pair of sunglasses" width="280" height="186">
+                  <figcaption><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Without memory</figcaption>
+                </figure>
+                <figure class="flow__inset" data-sc="1">
+                  <img src="static/images/flow/c0-mug.webp" alt="Without the memory, the robot picks up the look-alike mug" width="280" height="168">
+                  <figcaption><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Without memory</figcaption>
+                </figure>
+              </div>
+              <header class="flow__h"><span class="flow__n">6</span><h3>System 1: act</h3></header>
+              <p class="flow__s">Gemini Robotics On-Device VLA</p>
+            </section>
+          </div>
+        </div>
         <figcaption>
-          <strong>(A)</strong> RoboMemo turns several days of privacy-screened, first-person recordings into a Personal
-          Context Store: a short description and reference photos for each of the user's objects, linked back to the
-          footage they came from.
-          <strong>(B)</strong> To pick the user's object out of look-alikes, descriptions mined automatically work as well
-          as ones written by hand: the right object is chosen in 14/16 trials and the task is finished in 9/16 with
-          either, versus 5/16 and 3/16 when the robot is told only the category. <strong>(C)</strong> When the user's mug
-          is missing but a look-alike is on the table, visual memory lets the robot refuse before moving in 8/8 trials,
-          versus 0/8 without personal context.
+          <strong>How RoboMemo works.</strong> <em>Offline, done once:</em> smart-glasses recordings are distilled
+          into a Personal Context Store, a short description and reference photos for each of the user's objects.
+          <em>On the robot, for every request:</em> System 2 retrieves the matching entry and uses Gemini
+          Robotics-ER 2 to check it against the live camera views; only then does System 1, the Gemini Robotics On-Device
+          VLA, move. <strong>Scene 1:</strong> among look-alikes, the right object is chosen in 14/16 trials, versus 5/16
+          when the robot is told only the category. <strong>Scene 2:</strong> when only a look-alike mug is on the table,
+          the robot refuses before moving in 8/8 trials, versus 0/8 without the memory.
         </figcaption>
+        <details class="paperfig">
+          <summary>Show the paper's Figure 1</summary>
+          <img src="static/images/fig1-overview.webp" alt="RoboMemo overview from the paper: smart-glasses recordings are distilled into a Personal Context Store, which lets the robot pick the user's red heart sunglasses among look-alikes and abstain when the user's mug is absent." loading="lazy" width="2182" height="932">
+        </details>
       </figure>
     </div>
   </section>
@@ -752,5 +889,7 @@
 </footer>
 
 <script src="static/js/index.js" defer></script>
+
+<script src="static/js/flow.js" defer></script>
 </body>
 </html>

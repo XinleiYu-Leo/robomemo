@@ -854,3 +854,520 @@ video[controls] { object-fit: contain; background: #000; }
   color: var(--text-muted);
 }
 .site-footer p + p { margin-top: 6px; }
+
+/* ---------- Flow figure (animated overview) ----------
+   Two rows of cards on a blueprint band: offline on top, on the robot below. The arrows are plain boxes in
+   the grid gaps, so the layout holds without JS. With JS (.live) the parts light up in turn; see flow.js. */
+.flowfig { margin: 8px 0 0; }
+.flowfig > figcaption {
+  max-width: 980px;
+  margin: 14px auto 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.flowfig > figcaption strong { color: var(--text); }
+.paperfig { max-width: 980px; margin: 12px auto 0; font-size: 0.875rem; }
+.paperfig summary { width: fit-content; cursor: pointer; color: var(--accent-text); font-weight: 500; }
+.paperfig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+  padding: clamp(8px, 2vw, 20px);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.flow {
+  --g: 46px;          /* gap between cards, where the arrows sit */
+  --vh: 180px;        /* height of each card's picture area */
+  --c: var(--accent); /* arrow color */
+  --line: color-mix(in srgb, var(--border) 55%, transparent);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.flow :where(p, figure, h3) { margin: 0; }
+.flow video { aspect-ratio: auto; border-radius: 0; }
+.flow[data-scene="0"] [data-sc="1"], .flow[data-scene="1"] [data-sc="0"] { display: none !important; }
+
+/* scene tabs and playback buttons (shown once the script runs) */
+.flow__bar { display: none; }
+.flow.ready .flow__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.flow__tabs, .flow__ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.flow.static .flow__ctl { display: none; }
+.flow__tab, .flow__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font: 500 0.875rem/1.3 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.flow__tab b { font-weight: 700; color: var(--text); white-space: nowrap; }
+.flow__tab:hover, .flow__btn:hover { border-color: var(--accent); color: var(--text); }
+.flow__tab[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.flow__tab[aria-pressed="true"] b { color: var(--accent-text); }
+.flow__btn { font-weight: 600; font-size: 0.8125rem; }
+.flow__btn i { font-size: 0.75em; }
+
+/* the band */
+.flow__band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--g) minmax(0, 1fr) var(--g) minmax(0, 1fr);
+  grid-template-rows: auto auto 62px auto;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) -1px -1px / 24px 24px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) -1px -1px / 24px 24px,
+    var(--surface);
+}
+.flow__r1 { grid-row: 2; } .flow__r2 { grid-row: 4; }
+.flow__c1 { grid-column: 1; } .flow__c2 { grid-column: 3; } .flow__c3 { grid-column: 5; }
+.flow__g1 { grid-column: 2; } .flow__g2 { grid-column: 4; }
+
+.flow__lane {
+  font: 500 0.6875rem/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.flow__lane b {
+  display: inline-block;
+  margin-right: 0.6em;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.flow__lane--a { grid-row: 1; grid-column: 1 / -1; margin-bottom: 10px; }
+.flow__lane--b { grid-row: 3; grid-column: 1 / 3; align-self: end; margin-bottom: 10px; }
+
+/* cards */
+.flow__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.flow__v {
+  position: relative;
+  height: var(--vh);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.flow__h { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+.flow__h h3 { font-size: 0.9375rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+.flow__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font: 700 0.6875rem/1 var(--font-sans);
+}
+.flow__s { padding: 0 2px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); }
+
+/* pictures and clips */
+.flow__v--media > video, .flow__v--media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.flow__chip, .flow__out {
+  position: absolute;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  font: 600 0.6875rem/1.5 var(--font-sans);
+}
+.flow__chip { top: 8px; background: rgba(12, 14, 22, 0.66); }
+.flow__rec { width: 7px; height: 7px; border-radius: 50%; background: #ff5a4d; }
+.flow.live .flow__card.on .flow__rec { animation: flow-blink 1.4s steps(1) infinite; }
+@keyframes flow-blink { 50% { opacity: 0.25; } }
+.flow__out { bottom: 8px; font-size: 0.75rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.flow__out--ok { background: #137a4b; }
+.flow__out--hold { background: #5b3cc4; }
+.flow__inset {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 37%;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  background: #000000;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transform-origin: bottom right;
+}
+.flow__inset img { display: block; width: 100%; height: auto; }
+.flow__inset figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: rgba(180, 35, 24, 0.94);
+  color: #ffffff;
+  font: 600 0.625rem/1.5 var(--font-sans);
+  white-space: nowrap;
+}
+
+/* 2: distillation steps */
+.flow__v--steps, .flow__v--store, .flow__v--s2 { background: var(--bg-soft); border: 1px solid var(--border); }
+.flow__steps {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  height: 100%;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+.flow__steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.flow__steps li:nth-child(1) { --i: 0; } .flow__steps li:nth-child(2) { --i: 1; }
+.flow__steps li:nth-child(3) { --i: 2; } .flow__steps li:nth-child(4) { --i: 3; }
+.flow__steps li > i { flex: none; width: 16px; text-align: center; color: var(--accent); font-size: 0.8125rem; }
+.flow__steps li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow__steps em {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font: 500 0.6875rem/1.5 var(--font-mono);
+}
+.flow__steps b { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ok); }
+.flow__steps b::after {
+  content: "";
+  position: absolute;
+  left: 5.5px;
+  top: 3px;
+  width: 4px;
+  height: 7.5px;
+  border: solid var(--surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* 3: the store */
+.flow__v--store { display: grid; align-content: center; gap: 6px; padding: 6px; }
+.flow__entry {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.flow__entry:nth-child(1) { --i: 0; } .flow__entry:nth-child(2) { --i: 1; }
+.flow__entry img { display: block; width: auto; max-width: 100%; height: 50px; object-fit: contain; object-position: left; border-radius: 4px; }
+.flow__entry q, .flow__mem q { font-size: 0.75rem; font-style: italic; line-height: 1.3; color: var(--text); }
+.flow.retr[data-scene="0"] .flow__entry[data-entry="0"],
+.flow.retr[data-scene="1"] .flow__entry[data-entry="1"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* 4: the request */
+.flow__v--req {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: var(--accent-soft);
+}
+.flow__bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 4px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.flow__bubble > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.75rem;
+}
+.flow__typed { min-height: 2.7em; color: var(--text); font-size: 1rem; font-weight: 600; font-style: italic; line-height: 1.35; }
+.flow__typed.typing::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--accent);
+  animation: flow-blink 0.8s steps(1) infinite;
+}
+.flow__table { display: flex; align-items: center; gap: 6px; padding-left: 2px; color: var(--text-muted); font-size: 0.75rem; }
+
+/* 5: System 2 compares memory with the live view */
+.flow__v--s2 { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; padding: 6px; }
+.flow__cmp { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 6px; min-height: 0; }
+.flow__mem, .flow__live {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.flow__mem figcaption, .flow__live figcaption {
+  color: var(--text-muted);
+  font: 600 0.625rem/1.4 var(--font-sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flow__mem img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: 4px; }
+.flow__mem q { font-size: 0.6875rem; text-align: center; }
+.flow__frame { position: relative; min-height: 0; overflow: hidden; border-radius: 5px; }
+.flow__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.flow__scan { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.flow__scan::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.28) 70%, rgba(129, 140, 248, 0.7) 96%, transparent);
+}
+.flow.live .flow__card.on:not(:has(.flow__verdict.on)) .flow__scan::before {
+  animation: flow-scan 1.2s cubic-bezier(0.4, 0, 0.3, 1) 0.6s infinite both;
+}
+@keyframes flow-scan {
+  0% { transform: translateX(-100%); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(420%); opacity: 0; }
+}
+.flow__ring {
+  position: absolute;
+  left: 71%;
+  top: 69%;
+  width: 26%;
+  aspect-ratio: 1.5;
+  border: 2.5px solid #34d27b;
+  border-radius: 45%;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35), 0 0 12px rgba(52, 210, 123, 0.7);
+  transform: translate(-50%, -50%);
+}
+.flow__verdict { min-height: 2.25rem; display: grid; align-content: center; }
+.flow__verdict p { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.flow__pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: 700 0.6875rem/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.flow__pill--ok { background: var(--ok-soft); color: var(--ok); }
+.flow__pill--absent { background: var(--violet-soft); color: var(--violet); }
+.flow__instr { min-width: 0; color: var(--text); font-size: 0.75rem; line-height: 1.3; }
+
+/* arrows between cards: a track, a fill that grows when the arrow turns on, and a head */
+.flow__ar {
+  position: relative;
+  align-self: start;
+  height: 12px;
+  margin: calc(8px + var(--vh) / 2 - 6px) 7px 0;
+}
+.flow__ar .ln, .flow__elbow > i:not(.hd) {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 22%, var(--border));
+}
+.flow__ar .ln::after, .flow__elbow > i:not(.hd)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  transform-origin: left;
+}
+.flow__ar .ln { left: 0; right: 8px; top: 4.75px; height: 2.5px; }
+.flow__ar .hd { position: absolute; right: 0; top: 0; width: 10px; height: 12px; background: var(--c); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.flow__ar--gate { --c: var(--ok); }
+.flow__ar--gate .stop { display: none; }
+/* scene 2: the gate stays shut */
+.flow[data-scene="1"] .flow__ar--gate { --c: var(--violet); }
+.flow[data-scene="1"] .flow__ar--gate.on .ln::after { transform: scaleX(0.4); }
+.flow[data-scene="1"] .flow__ar--gate .hd { opacity: 0.25; }
+.flow[data-scene="1"] .flow__ar--gate.on .stop {
+  position: absolute;
+  display: block;
+  left: calc(40% - 4px);
+  top: -5px;
+  width: 3.5px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--violet);
+}
+
+/* the store feeds System 2: down from the store, across, and down into the System 2 card */
+.flow__elbow { --x: calc((100% - var(--g)) / 4); position: relative; grid-row: 3; grid-column: 3 / 6; }
+.flow__elbow .e1 { right: calc(var(--x) - 1.25px); top: 6px; width: 2.5px; height: calc(50% - 6px); }
+.flow__elbow .e2 { left: var(--x); right: var(--x); top: calc(50% - 1.25px); height: 2.5px; }
+.flow__elbow .e3 { left: calc(var(--x) - 1.25px); top: 50%; bottom: 14px; width: 2.5px; }
+.flow__elbow .e1::after, .flow__elbow .e3::after { transform-origin: top; }
+.flow__elbow .e2::after { transform-origin: right; }
+.flow__elbow .hd { position: absolute; left: calc(var(--x) - 6px); bottom: 5px; width: 12px; height: 10px; background: var(--c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.flow__elbow em {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: 500 0.6875rem/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+}
+
+/* the sentence for the current step */
+.flow__now { display: flex; align-items: baseline; gap: 12px; min-height: 2.9em; margin: 0 4px 6px; color: var(--text); font-size: 0.9375rem; line-height: 1.5; }
+.flow__nowk {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 600 0.6875rem/1.6 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* live mode: parts wait dimmed until their step, and the current card gets a spotlight */
+.flow.live .flow__card { cursor: pointer; transition: opacity 0.45s ease, filter 0.45s ease, box-shadow 0.3s ease; }
+.flow.live .flow__card:not(.on) { opacity: 0.3; filter: saturate(0.2); }
+.flow.live .flow__card.cur {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 8px color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow);
+}
+.flow.live .flow__ar .ln::after { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.flow.live .flow__ar .hd { transition: opacity 0.3s ease 0.4s; }
+.flow.live .flow__ar:not(.on) .ln::after { transform: scaleX(0); transition-duration: 0s; }
+.flow.live .flow__ar:not(.on) .hd { opacity: 0.3; transition-delay: 0s; }
+.flow.live .flow__elbow .e1::after { transition: transform 0.25s linear; }
+.flow.live .flow__elbow .e2::after { transition: transform 0.4s linear 0.25s; }
+.flow.live .flow__elbow .e3::after { transition: transform 0.2s linear 0.65s; }
+.flow.live .flow__elbow .hd, .flow.live .flow__elbow em { transition: opacity 0.3s ease 0.8s; }
+.flow.live .flow__elbow:not(.on) .e1::after, .flow.live .flow__elbow:not(.on) .e3::after { transform: scaleY(0); transition: none; }
+.flow.live .flow__elbow:not(.on) .e2::after { transform: scaleX(0); transition: none; }
+.flow.live .flow__elbow:not(.on) .hd, .flow.live .flow__elbow:not(.on) em { opacity: 0.35; transition-delay: 0s; }
+
+.flow.live .flow__steps li { transition: opacity 0.35s ease calc(var(--i) * 0.55s + 0.3s); }
+.flow.live .flow__steps b { transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i) * 0.55s + 0.6s); }
+.flow.live .flow__card:not(.on) .flow__steps li { opacity: 0.4; transition-delay: 0s; }
+.flow.live .flow__card:not(.on) .flow__steps b { transform: scale(0); transition-delay: 0s; }
+
+.flow.live .flow__entry { transition: opacity 0.45s ease calc(var(--i) * 0.5s + 0.4s), transform 0.45s ease calc(var(--i) * 0.5s + 0.4s), border-color 0.3s ease, box-shadow 0.3s ease; }
+.flow.live .flow__card:not(.on) .flow__entry { opacity: 0; transform: translateY(6px) scale(0.97); transition-delay: 0s; }
+
+.flow.live .flow__verdict, .flow.live .flow__ring { transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.flow.live .flow__verdict:not(.on) { opacity: 0; transform: translateY(5px); }
+.flow.live .flow__ring:not(.on) { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+
+.flow.live .flow__out, .flow.live .flow__inset { transition: opacity 0.4s ease, transform 0.4s ease; }
+.flow.live .flow__card.on .flow__out { transition-delay: 0.6s; }
+.flow.live .flow__card.on .flow__inset { transition-delay: 2.4s; }
+.flow.live .flow__card:not(.on) .flow__out { opacity: 0; transform: translateY(4px); }
+.flow.live .flow__card:not(.on) .flow__inset { opacity: 0; transform: scale(0.8); }
+
+.flow.snap *, .flow.snap *::after { transition-delay: 0s !important; }
+
+@media (max-width: 1100px) {
+  .flow { --g: 34px; --vh: 170px; }
+  .flow__band { padding: 14px 14px 16px; }
+}
+/* stacked: one column, arrows point down, the whole story is lit */
+@media (max-width: 900px) {
+  .flow { --vh: 200px; }
+  .flow__band { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: center; }
+  .flow__band > * { grid-column: 1; grid-row: auto; }
+  .flow__card { width: 100%; max-width: 440px; }
+  .flow__lane { justify-self: start; }
+  .flow__lane--b { margin-top: 26px; }
+  .flow__elbow { display: none; }
+  .flow__ar { align-self: center; width: 38px; margin: 15px 0; transform: rotate(90deg); }
+  .flow__now { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow *, .flow *::before, .flow *::after { animation: none !important; transition: none !important; }
+}
